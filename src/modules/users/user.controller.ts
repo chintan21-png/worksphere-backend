@@ -1,16 +1,23 @@
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 import { getAllUsers } from "./user.service.js";
 
-export function getUsers(
+export async function getUsers(
     req: Request,
     res: Response,
-): void {
-    const users = getAllUsers();
+    next: NextFunction
+): Promise<void> {
+    try {
+        const users = await getAllUsers();
 
-    res.status(200).json({
-        success: true,
-        message: "Users Fetched Successfully",
-        data: users
-    });
+        res.status(200).json({
+            success: true,
+            message: "Users fetched successfully",
+            data: users,
+        });
+    }
+    catch(error) {
+        next(error);
+    }
 };
+

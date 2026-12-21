@@ -1,19 +1,12 @@
-import type { User } from "./user.types.js";
+import { prisma } from "../../config/prisma.js";
 
-const users: User[] = [
-    {
-        id: 1,
-        name: "XYZ",
-        email: "xyz@email.com",
-
-    },
-    {
-        id: 2,
-        name: "ABC",
-        email: "abc@example.com"
-    },
-];
-
-export function findAllUsers(): User[] {
-    return users;
-};
+export function findAllUsers() {
+    return prisma.user.findMany({
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+        }
+    })
+}

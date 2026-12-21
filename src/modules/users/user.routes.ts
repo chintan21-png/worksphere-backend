@@ -7,18 +7,18 @@ const router = Router();
 
 router.get('/', getUsers);
 
-router.post("/",
-    validate(createUserSchema),
-    (req, res) => {
-        res.status(201).json({
-            success: true,
-            message: "User input validated successfully",
-            data: {
-                name: req.body.name,
-                email: req.body.email
-            }
-        })
-    }
-)
+// router.post("/",
+//     validate(createUserSchema),
+//     (req, res) => {
+//         res.status(201).json({
+//             success: true,
+//             message: "User input validated successfully",
+//             data: {
+//                 name: req.body.name,
+//                 email: req.body.email
+//             }
+//         })
+//     }
+// )
 
 export default router;
