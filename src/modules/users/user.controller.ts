@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 
-import { getAllUsers } from "./user.service.js";
+import { getAllUsers, registerUser } from "./user.service.js";
 
 export async function getUsers(
     req: Request,
@@ -20,4 +20,22 @@ export async function getUsers(
         next(error);
     }
 };
+
+export async function createUserController(
+    req: Request,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        const user = await registerUser(req.body);
+
+        res.status(201).json({
+            success: true,
+            message: "User created successfully",
+            data: user,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
 
