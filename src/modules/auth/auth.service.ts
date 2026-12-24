@@ -3,6 +3,7 @@ import { verifyPassword } from "../../utils/password.js";
 
 import { findUserByEmail } from "./auth.repository.js";
 import { generateAccessToken } from "../../utils/token.js";
+import { findUserById } from "./auth.repository.js";
 
 export async function loginUser(data: {
     email: string;
@@ -30,4 +31,14 @@ export async function loginUser(data: {
         user: safeUser,
         accessToken,
     };
-}
+};
+
+export async function getAuthenticatedUser(userId: string) {
+    const user = await findUserById(userId);
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    return user;
+};

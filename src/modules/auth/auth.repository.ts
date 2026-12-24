@@ -8,3 +8,17 @@ export function findUserByEmail(email: string) {
         }
     })
 }
+
+export function findUserById(userId: string) {
+    return prisma.user.findUnique({
+        where: {
+            id: userId,
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+        },
+    });
+}
