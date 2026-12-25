@@ -1,0 +1,31 @@
+import type { Request, Response, NextFunction } from "express";
+import { createWorkspaceService } from "./workspace.service.js";
+import { ApiError } from "../../utils/api-error.js";
+import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
+
+export async function createWorkspaceController(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        if (!req.userId) {
+            throw new ApiError(401, "Authentication required");
+        }
+
+        const workspace = await createWorkspaceService(
+            req.body,
+            req.userId
+        );
+
+        res.status(201).json({
+            success: true,
+            message: "Workspace created successfully",
+            data: workspace,
+        });
+    }
+
+    catch (error) {
+        next(error);
+    }
+};

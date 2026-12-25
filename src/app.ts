@@ -4,6 +4,7 @@ import { errorHandler } from "./middleware/error.middleware.js";
 import { ApiError } from "./utils/api-error.js";
 import userRoutes from "./modules/users/user.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import workspaceRoutes from "./modules/workspaces/workspace.routes.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get("/api/v1/health", (req, res) => {
 
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/workspaces", workspaceRoutes);
 
 // app.get("/api/v1/test-error", (req,res,next) => {
 //     next(new ApiError(400, "This is test error"));
