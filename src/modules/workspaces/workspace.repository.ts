@@ -32,4 +32,40 @@ export function createWorkspace(
             },
         },
     })
-}
+};
+
+export function findWorkspacesByUserId(userId: string) {
+    return prisma.membership.findMany({
+        where: {
+            userId,
+        },
+        select: {
+            role: true,
+            workspace: {
+                select: {
+                    id: true,
+                    name: true,
+                    createdAt: true,
+                    updatedAt: true,
+                },
+            },
+        },
+    });
+};
+
+export function findMembership(
+    userId: string,
+    workspaceId: string,
+) {
+    return prisma.membership.findUnique({
+        where: {
+            userId_workspaceId: {
+                userId,
+                workspaceId
+            },
+        },
+        select: {
+            role: true,
+        }
+    })
+};

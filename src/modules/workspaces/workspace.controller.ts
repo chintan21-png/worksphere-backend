@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { createWorkspaceService } from "./workspace.service.js";
+import { createWorkspaceService, getUserWorkspaces } from "./workspace.service.js";
 import { ApiError } from "../../utils/api-error.js";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 
@@ -29,3 +29,25 @@ export async function createWorkspaceController(
         next(error);
     }
 };
+
+export async function getUserWorkspacesController(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        if (!req.userId) {
+            throw new ApiError(401, "Authentication required");
+        }
+
+        const workspaces = await getUserWorkspaces(req.userId);
+
+        res.status(200).json({
+            success: true,
+            message: "Workspaces fetched successfully",
+            data: workspaces,
+        });
+    } catch (error) {
+        next(error);
+    }
+}

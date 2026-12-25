@@ -1,4 +1,4 @@
-import { createWorkspace } from "./workspace.repository.js";
+import { createWorkspace, findWorkspacesByUserId } from "./workspace.repository.js";
 
 export async function createWorkspaceService(
     data: { name: string },
@@ -10,4 +10,10 @@ export async function createWorkspaceService(
     });
 
     return workspace;
-}
+};
+
+export async function getUserWorkspaces(userId: string) {
+    const workspaces = await findWorkspacesByUserId(userId);
+
+    return workspaces;
+};
