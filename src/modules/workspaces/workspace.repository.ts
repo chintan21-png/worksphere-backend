@@ -69,3 +69,11 @@ export function findMembership(
         }
     })
 };
+
+export function deleteWorkspace(workspaceId: string) {
+    return prisma.workspace.delete({
+        where: {
+            id: workspaceId,
+        },
+    });
+}
