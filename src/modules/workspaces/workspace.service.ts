@@ -1,4 +1,5 @@
-import { createWorkspace, findWorkspacesByUserId, deleteWorkspace } from "./workspace.repository.js";
+import { createWorkspace, findWorkspacesByUserId, deleteWorkspace, findUserByEmail, findMembership, createWorkspaceMember } from "./workspace.repository.js";
+import { ApiError } from "../../utils/api-error.js";
 
 export async function createWorkspaceService(
     data: { name: string },
@@ -23,3 +24,34 @@ export async function deleteWorkspaceService(workspaceId: string) {
 
     return workspace;
 }
+
+export async function addWorkspaceMemberService(
+    email: string,
+    workspaceId: string
+) {
+    const user = await findUserByEmail(email);
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const existingMembership = await findMembership(
+        user.id,
+        workspaceId
+    );
+
+    if (existingMembership) {
+        throw new ApiError(
+            409,
+            "User is already a member of this workspace"
+        );
+    };
+
+    const membership = await createWorkspaceMember(
+        user.id,
+        workspaceId
+    );
+
+    return membership;
+
+};

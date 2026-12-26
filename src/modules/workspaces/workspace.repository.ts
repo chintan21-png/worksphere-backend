@@ -77,3 +77,36 @@ export function deleteWorkspace(workspaceId: string) {
         },
     });
 }
+
+export function findUserByEmail(email: string) {
+    return prisma.user.findUnique({
+        where: {
+            email,
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+        },
+    })
+}
+
+export function createWorkspaceMember(
+    userId: string,
+    workspaceId: string,
+) {
+    return prisma.membership.create({
+        data: {
+            userId,
+            workspaceId,
+            role: "MEMBER"
+        },
+        select: {
+            id: true,
+            userId: true,
+            workspaceId: true,
+            role: true,
+            createdAt: true,
+        },
+    })
+}
