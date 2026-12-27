@@ -1,4 +1,5 @@
 import { prisma } from "../../config/prisma.js";
+import { WorkspaceRole } from "../../generated/prisma/enums.js";
 
 export function createWorkspace(
     data: {
@@ -100,6 +101,54 @@ export function createWorkspaceMember(
             userId,
             workspaceId,
             role: "MEMBER"
+        },
+        select: {
+            id: true,
+            userId: true,
+            workspaceId: true,
+            role: true,
+            createdAt: true,
+        },
+    })
+}
+
+export function findWorkspaceMembers(workspaceId: string) {
+    return prisma.membership.findMany({
+        where: {
+            workspaceId,
+        },
+        select: {
+            id: true,
+            role: true,
+            createdAt: true,
+            user: {
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                },
+            },
+        },
+        orderBy: {
+            createdAt: "asc",
+        },
+    });
+}
+
+export function updateWorkspaceMemberRole(
+    userId: string,
+    workspaceId: string,
+    role: WorkspaceRole
+) {
+    return prisma.membership.update({
+        where: {
+            userId_workspaceId: {
+                userId,
+                workspaceId,
+            },
+        },
+        data: {
+            role
         },
         select: {
             id: true,

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { createWorkspaceService, getUserWorkspaces, deleteWorkspaceService, addWorkspaceMemberService } from "./workspace.service.js";
+import { createWorkspaceService, getUserWorkspaces, deleteWorkspaceService, addWorkspaceMemberService, getWorkspaceMembersService } from "./workspace.service.js";
 import { ApiError } from "../../utils/api-error.js";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 
@@ -98,6 +98,30 @@ export async function addWorkspaceMemberController(
             success: true,
             message: "Workspace member added successfully",
             data: membership,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getWorkspaceMembersController(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        const workspaceId = req.params.workspaceId;
+
+        if (typeof workspaceId !== "string" || !workspaceId) {
+            throw new ApiError(400, "Workspace ID is required");
+        }
+
+        const members = await getWorkspaceMembersService(workspaceId);
+
+        res.status(200).json({
+            success: true,
+            message: "Workspace members fetched successfully",
+            data: members,
         });
     } catch (error) {
         next(error);

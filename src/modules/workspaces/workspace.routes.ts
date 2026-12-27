@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../auth/auth.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
 import { createWorkspaceSchema, addWorkspaceMemberSchema } from "./workspace.validation.js";
-import { createWorkspaceController, getUserWorkspacesController, deleteWorkspaceController, addWorkspaceMemberController } from "./workspace.controller.js";
+import { createWorkspaceController, getUserWorkspacesController, deleteWorkspaceController, addWorkspaceMemberController, getWorkspaceMembersController } from "./workspace.controller.js";
 import { requireWorkspaceRole } from "./workspace.middleware.js";
 import { WorkspaceRole } from "../../generated/prisma/enums.js";
 
@@ -45,6 +45,17 @@ router.post("/:workspaceId/members",
     ]),
     validate(addWorkspaceMemberSchema),
     addWorkspaceMemberController
-)
+);
+
+router.get(
+    "/:workspaceId/members",
+    authenticate,
+    requireWorkspaceRole([
+        WorkspaceRole.OWNER,
+        WorkspaceRole.ADMIN,
+        WorkspaceRole.MEMBER,
+    ]),
+    getWorkspaceMembersController
+);
 
 export default router;
