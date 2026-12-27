@@ -15,3 +15,7 @@ export const addWorkspaceMemberSchema = z.object({
         .email("Please provide a valid email address")
         .toLowerCase(),
 });
+
+export const updateWorkspaceMemberRoleSchema = z.object({
+    role: z.enum(["OWNER", "ADMIN", "MEMBER"]),
+});

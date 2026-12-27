@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
-import { createWorkspaceService, getUserWorkspaces, deleteWorkspaceService, addWorkspaceMemberService, getWorkspaceMembersService } from "./workspace.service.js";
+import { createWorkspaceService, getUserWorkspaces, deleteWorkspaceService, addWorkspaceMemberService, getWorkspaceMembersService, updateWorkspaceMemberRoleService } from "./workspace.service.js";
 import { ApiError } from "../../utils/api-error.js";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
+import { findMembership } from "./workspace.repository.js";
 
 export async function createWorkspaceController(
     req: AuthenticatedRequest,
@@ -124,6 +125,58 @@ export async function getWorkspaceMembersController(
             data: members,
         });
     } catch (error) {
+        next(error);
+    }
+}
+
+export async function updateWorkspaceMemberRoleController(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        const workspaceId = req.params.workspaceId;
+        const targetUserId = req.params.userId;
+        const { role } = req.body;
+
+        if (!req.userId) {
+            throw new ApiError(401, "Authentication required");
+        }
+
+        if (typeof workspaceId !== "string" || !workspaceId || typeof targetUserId !== "string" || !targetUserId) {
+            throw new ApiError(
+                400,
+                "Workspace ID and User ID are required"
+            );
+        }
+
+        const requesterMembership = await findMembership(
+            req.userId,
+            workspaceId
+        );
+
+        if (!requesterMembership) {
+            throw new ApiError(
+                403,
+                "You are not a member of this workspace"
+            );
+        }
+
+        const updatedMembership = await updateWorkspaceMemberRoleService(
+            workspaceId,
+            targetUserId,
+            role,
+            req.userId,
+            requesterMembership.role
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Workspace member role updated successfully",
+            data: updatedMembership,
+        });
+    }
+    catch (error) {
         next(error);
     }
 }
