@@ -5,7 +5,7 @@ import type {
 } from "express";
 
 import { ApiError } from "../utils/api-error.js";
-
+import { Prisma } from "../generated/prisma/client.js";
 export function errorHandler(
     err: Error,
     req: Request,
@@ -13,13 +13,23 @@ export function errorHandler(
     next: NextFunction
 ): void {
 
+    const isUniqueConstraintError =
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2002";
+
     const statusCode =
-        err instanceof ApiError ? err.statusCode : 500;
+        err instanceof ApiError
+            ? err.statusCode
+            : isUniqueConstraintError
+                ? 409
+                : 500;
 
     const message =
         err instanceof ApiError
             ? err.message
-            : "Internal Server Error";
+            : isUniqueConstraintError
+                ? "A record with this value already exists"
+                : "Internal Server Error";
 
     if (statusCode === 500) {
         console.error(err);
