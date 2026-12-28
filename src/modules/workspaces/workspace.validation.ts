@@ -19,3 +19,7 @@ export const addWorkspaceMemberSchema = z.object({
 export const updateWorkspaceMemberRoleSchema = z.object({
     role: z.enum(["OWNER", "ADMIN", "MEMBER"]),
 });
+
+export const transferWorkspaceOwnershipSchema = z.object({
+    newOwnerId: z.string().uuid("A valid new owner ID is required"),
+});

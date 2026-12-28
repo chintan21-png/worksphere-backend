@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { authenticate } from "../auth/auth.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
-import { createWorkspaceSchema, addWorkspaceMemberSchema, updateWorkspaceMemberRoleSchema } from "./workspace.validation.js";
-import { createWorkspaceController, getUserWorkspacesController, deleteWorkspaceController, addWorkspaceMemberController, getWorkspaceMembersController, updateWorkspaceMemberRoleController } from "./workspace.controller.js";
+import { createWorkspaceSchema, addWorkspaceMemberSchema, updateWorkspaceMemberRoleSchema, transferWorkspaceOwnershipSchema } from "./workspace.validation.js";
+import { createWorkspaceController, getUserWorkspacesController, deleteWorkspaceController, addWorkspaceMemberController, getWorkspaceMembersController, updateWorkspaceMemberRoleController, transferWorkspaceOwnershipController } from "./workspace.controller.js";
 import { requireWorkspaceRole } from "./workspace.middleware.js";
 import { WorkspaceRole } from "../../generated/prisma/enums.js";
 
@@ -67,6 +67,14 @@ router.patch(
     ]),
     validate(updateWorkspaceMemberRoleSchema),
     updateWorkspaceMemberRoleController
+);
+
+router.patch(
+    "/:workspaceId/transfer-ownership",
+    authenticate,
+    requireWorkspaceRole([WorkspaceRole.OWNER]),
+    validate(transferWorkspaceOwnershipSchema),
+    transferWorkspaceOwnershipController
 );
 
 export default router;

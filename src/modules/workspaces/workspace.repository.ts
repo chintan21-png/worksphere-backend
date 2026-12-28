@@ -159,3 +159,76 @@ export function updateWorkspaceMemberRole(
         },
     })
 }
+
+export async function transferWorkspaceOwnership(
+    workspaceId: string,
+    currentOwnerId: string,
+    newOwnerId: string
+) {
+    return prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+            SELECT "id"
+            FROM "Workspace"
+            WHERE "id" = ${workspaceId}
+            FOR UPDATE
+        `;
+
+        const targetMembership = await tx.membership.findUnique({
+            where: {
+                userId_workspaceId: {
+                    userId: newOwnerId,
+                    workspaceId
+                },
+            },
+        });
+
+        if (!targetMembership) {
+            return {
+                success: false as const,
+                reason: "TARGET_NOT_MEMBER" as const,
+            };
+        }
+
+        const currentOwnerUpdate = await tx.membership.updateMany({
+            where: {
+                userId: currentOwnerId,
+                workspaceId,
+                role: "OWNER",
+            },
+            data: {
+                role: "ADMIN",
+            },
+        });
+
+        if (currentOwnerUpdate.count !== 1) {
+            return {
+                success: false as const,
+                reason: "REQUESTER_NOT_OWNER" as const,
+            };
+        }
+
+         const updatedMembership = await tx.membership.update({
+            where: {
+                userId_workspaceId: {
+                    userId: newOwnerId,
+                    workspaceId,
+                },
+            },
+            data: {
+                role: "OWNER",
+            },
+            select: {
+                id: true,
+                userId: true,
+                workspaceId: true,
+                role: true,
+                createdAt: true,
+            },
+        });
+
+        return {
+            success: true as const,
+            membership: updatedMembership,
+        };
+    })
+}

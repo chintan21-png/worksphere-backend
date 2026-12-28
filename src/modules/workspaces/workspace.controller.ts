@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { createWorkspaceService, getUserWorkspaces, deleteWorkspaceService, addWorkspaceMemberService, getWorkspaceMembersService, updateWorkspaceMemberRoleService } from "./workspace.service.js";
+import { createWorkspaceService, getUserWorkspaces, deleteWorkspaceService, addWorkspaceMemberService, getWorkspaceMembersService, updateWorkspaceMemberRoleService, transferWorkspaceOwnershipService } from "./workspace.service.js";
 import { ApiError } from "../../utils/api-error.js";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 import { findMembership } from "./workspace.repository.js";
@@ -177,6 +177,39 @@ export async function updateWorkspaceMemberRoleController(
         });
     }
     catch (error) {
+        next(error);
+    }
+}
+
+export async function transferWorkspaceOwnershipController(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        const workspaceId = req.params.workspaceId;
+        const { newOwnerId } = req.body;
+
+        if (!req.userId) {
+            throw new ApiError(401, "Authentication required");
+        }
+
+        if (typeof workspaceId !== "string" || !workspaceId) {
+            throw new ApiError(400, "Workspace ID is required");
+        }
+
+        const updatedMembership = await transferWorkspaceOwnershipService(
+            workspaceId,
+            newOwnerId,
+            req.userId
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Workspace ownership transferred successfully",
+            data: updatedMembership,
+        });
+    } catch (error) {
         next(error);
     }
 }
