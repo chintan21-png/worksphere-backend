@@ -29,4 +29,4 @@ export function validate(schema: ZodType) {
 
         next();
     };
-}
+};
