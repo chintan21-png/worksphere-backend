@@ -3,6 +3,7 @@ import { ApiError } from "../../utils/api-error.js";
 import {
     createProject,
     findProjectByName,
+    getProjectsByWorkspaceId
 } from "./project.repository.js";
 
 import type { CreateProjectInput } from "./project.types.js";
@@ -26,4 +27,12 @@ export async function createProjectService(
     const project = await createProject(workspaceId, data);
 
     return project;
+}
+
+export async function getProjectsByWorkspaceIdService(
+    workspaceId: string
+) {
+    const projects = await getProjectsByWorkspaceId(workspaceId);
+
+    return projects;
 }

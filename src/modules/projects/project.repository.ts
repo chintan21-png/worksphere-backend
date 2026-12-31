@@ -41,3 +41,24 @@ export async function findProjectByName(
         },
     });
 }
+
+export async function getProjectsByWorkspaceId(
+    workspaceId: string
+) {
+    return prisma.project.findMany({
+        where: {
+            workspaceId,
+        },
+        orderBy: {
+            createdAt: "desc",
+        },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            workspaceId: true,
+            createdAt: true,
+            updatedAt: true,
+        },
+    });
+}
