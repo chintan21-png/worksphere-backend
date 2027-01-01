@@ -1,5 +1,5 @@
 import { prisma } from "../../config/prisma.js";
-import type { CreateProjectInput } from "./project.types.js";
+import type { CreateProjectInput, UpdateProjectInput } from "./project.types.js";
 
 
 export async function createProject(
@@ -51,6 +51,48 @@ export async function getProjectsByWorkspaceId(
         },
         orderBy: {
             createdAt: "desc",
+        },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            workspaceId: true,
+            createdAt: true,
+            updatedAt: true,
+        },
+    });
+}
+
+export async function getProjectById(
+    projectId: string,
+    workspaceId: string
+) {
+    return prisma.project.findFirst({
+        where: {
+            id: projectId,
+            workspaceId,
+        },
+        select: {
+            id: true,
+            name: true,
+            workspaceId: true,
+        },
+    });
+}
+
+export async function updateProject(
+    projectId: string,
+    workspaceId: string,
+    data: UpdateProjectInput
+) {
+    return prisma.project.update({
+        where: {
+            id: projectId,
+            workspaceId,
+        },
+        data: {
+            name: data.name,
+            description: data.description,
         },
         select: {
             id: true,

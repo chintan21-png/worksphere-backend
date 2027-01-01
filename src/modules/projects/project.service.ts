@@ -3,10 +3,12 @@ import { ApiError } from "../../utils/api-error.js";
 import {
     createProject,
     findProjectByName,
-    getProjectsByWorkspaceId
+    getProjectsByWorkspaceId,
+    updateProject,
+    getProjectById
 } from "./project.repository.js";
 
-import type { CreateProjectInput } from "./project.types.js";
+import type { CreateProjectInput, UpdateProjectInput } from "./project.types.js";
 
 export async function createProjectService(
     workspaceId: string,
@@ -35,4 +37,47 @@ export async function getProjectsByWorkspaceIdService(
     const projects = await getProjectsByWorkspaceId(workspaceId);
 
     return projects;
+}
+
+export async function updateProjectService(
+    workspaceId: string,
+    projectId: string,
+    data: UpdateProjectInput
+) {
+    const existingProject = await getProjectById(
+        projectId,
+        workspaceId
+    );
+
+    if (!existingProject) {
+        throw new ApiError(
+            404,
+            "Project not found"
+        );
+    }
+
+    if (data.name) {
+        const projectWithSameName = await findProjectByName(
+            workspaceId,
+            data.name
+        );
+
+        if (
+            projectWithSameName &&
+            projectWithSameName.id !== projectId
+        ) {
+            throw new ApiError(
+                409,
+                "A project with this name already exists in this workspace"
+            );
+        }
+    }
+
+    const updatedProject = await updateProject(
+        projectId,
+        workspaceId,
+        data
+    );
+
+    return updatedProject;
 }

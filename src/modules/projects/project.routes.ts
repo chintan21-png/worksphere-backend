@@ -3,8 +3,8 @@ import { authenticate } from "../auth/auth.middleware.js";
 import { requireWorkspaceRole } from "../workspaces/workspace.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
 
-import { createProjectController, getProjectsController } from "./project.controller.js";
-import { createProjectSchema } from "./project.validation.js";
+import { createProjectController, getProjectsController, updateProjectController } from "./project.controller.js";
+import { createProjectSchema, updateProjectSchema } from "./project.validation.js";
 
 const router = Router();
 
@@ -20,5 +20,12 @@ router.get("/:workspaceId/projects",
     requireWorkspaceRole(["OWNER", "ADMIN", "MEMBER"]),
     getProjectsController
 )
+
+router.patch("/:workspaceId/projects/:projectId",
+    authenticate,
+    requireWorkspaceRole(["OWNER", "ADMIN"]),
+    validate(updateProjectSchema),
+    updateProjectController
+);
 
 export default router;
