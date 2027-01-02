@@ -5,7 +5,8 @@ import {
     findProjectByName,
     getProjectsByWorkspaceId,
     updateProject,
-    getProjectById
+    getProjectById,
+    deleteProject
 } from "./project.repository.js";
 
 import type { CreateProjectInput, UpdateProjectInput } from "./project.types.js";
@@ -80,4 +81,25 @@ export async function updateProjectService(
     );
 
     return updatedProject;
-}
+};
+
+export async function deleteProjectService(
+    workspaceId: string,
+    projectId: string
+) {
+    const existingProject = await getProjectById(
+        projectId,
+        workspaceId
+    );
+
+    if (!existingProject) {
+        throw new ApiError(404, "Project not found");
+    }
+
+    const deletedProject = await deleteProject(
+        projectId,
+        workspaceId
+    );
+
+    return deletedProject;
+};

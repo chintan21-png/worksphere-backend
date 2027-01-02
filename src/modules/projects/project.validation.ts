@@ -36,10 +36,4 @@ export const updateProjectSchema = z.object({
     }
 );
 
-export const deleteProjectSchema = z.object({
-    params: z.object({
-        workspaceId: z.string().uuid("Invalid workspace ID"),
-        projectId: z.string().uuid("Invalid project ID"),
-    }),
-});
 

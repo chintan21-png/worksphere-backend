@@ -3,7 +3,7 @@ import { authenticate } from "../auth/auth.middleware.js";
 import { requireWorkspaceRole } from "../workspaces/workspace.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
 
-import { createProjectController, getProjectsController, updateProjectController } from "./project.controller.js";
+import { createProjectController, getProjectsController, updateProjectController, deleteProjectController } from "./project.controller.js";
 import { createProjectSchema, updateProjectSchema } from "./project.validation.js";
 
 const router = Router();
@@ -27,5 +27,11 @@ router.patch("/:workspaceId/projects/:projectId",
     validate(updateProjectSchema),
     updateProjectController
 );
+
+router.delete("/:workspaceId/projects/:projectId",
+    authenticate,
+    requireWorkspaceRole(["OWNER", "ADMIN"]),
+    deleteProjectController
+)
 
 export default router;

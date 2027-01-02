@@ -104,3 +104,20 @@ export async function updateProject(
         },
     });
 }
+
+export async function deleteProject(
+    projectId: string,
+    workspaceId: string
+) {
+    return prisma.project.delete({
+        where: {
+            id: projectId,
+            workspaceId,
+        },
+        select: {
+            id: true,
+            name: true,
+            workspaceId: true,
+        },
+    });
+}

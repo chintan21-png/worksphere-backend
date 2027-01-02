@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { ApiError } from "../../utils/api-error.js";
 
-import { createProjectService, getProjectsByWorkspaceIdService, updateProjectService } from "./project.service.js";
+import { createProjectService, getProjectsByWorkspaceIdService, updateProjectService, deleteProjectService } from "./project.service.js";
 
 export async function createProjectController(
     req: Request,
@@ -71,5 +71,32 @@ export async function updateProjectController(
         success: true,
         message: "Project updated successfully",
         data: updatedProject,
+    });
+}
+
+export async function deleteProjectController(
+    req: Request,
+    res: Response
+): Promise<void> {
+    const { workspaceId, projectId } = req.params;
+
+    if (typeof workspaceId !== "string" || !workspaceId) {
+        throw new ApiError(400, "Workspace ID is required");
+    }
+
+    if (typeof projectId !== "string" || !projectId) {
+        throw new ApiError(400, "Project ID is required");
+
+    }
+
+    const deletedProject = await deleteProjectService(
+        workspaceId,
+        projectId
+    );
+
+    res.status(200).json({
+        success: true,
+        message: "Project deleted successfully",
+        data: deletedProject,
     });
 }
